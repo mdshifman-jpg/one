@@ -2,85 +2,819 @@
 <html lang="he" dir="rtl">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>קליסטניקס – בונה אימון</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+  <title>קליסטניקס | בונה אימונים</title>
   <style>
-    body{font-family:system-ui;background:#0a1628;color:#eee;margin:0;padding:16px;max-width:700px;margin-inline:auto}
-    h1{font-size:1.4rem;margin:0 0 12px}
-    .ex{background:#1e1e1e;border-radius:10px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
-    button{background:#22c55e;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
-    .workout{margin-top:20px;border-top:1px solid #333;padding-top:16px}
-    .item{background:#1e1e1e;padding:10px;border-radius:8px;margin:6px 0}
-    .stats{background:#222;padding:12px;border-radius:10px;margin-top:12px}
+    :root {
+      --bg: #0b0f19;
+      --card: #141a26;
+      --card2: #1c2433;
+      --border: #2a3344;
+      --text: #e8edf5;
+      --muted: #8b95a8;
+      --primary: #3b82f6;
+      --green: #22c55e;
+      --orange: #f59e0b;
+      --red: #ef4444;
+      --purple: #a78bfa;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.5;
+    }
+    .layout {
+      display: grid;
+      grid-template-columns: 180px 1fr 180px;
+      gap: 0;
+      min-height: 100vh;
+    }
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+      .side { display: none !important; }
+    }
+    .side {
+      background: linear-gradient(180deg, #0f1522 0%, #0b0f19 100%);
+      border-inline: 1px solid var(--border);
+      padding: 24px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow: hidden;
+    }
+    .quote {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+    .quote strong { color: var(--purple); display: block; margin-bottom: 6px; font-size: 0.75rem; }
+    .main {
+      max-width: 820px;
+      margin: 0 auto;
+      padding: 20px 16px 80px;
+      width: 100%;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+    header h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      background: linear-gradient(90deg, #60a5fa, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    header p { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      background: var(--card);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      border: 1px solid var(--border);
+    }
+    .tabs button {
+      flex: 1;
+      padding: 10px 6px;
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: 0.2s;
+    }
+    .tabs button.active {
+      background: var(--primary);
+      color: #fff;
+    }
+    .filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+    .chip {
+      padding: 6px 12px;
+      border-radius: 20px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      cursor: pointer;
+      font-size: 0.8rem;
+    }
+    .chip.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 12px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: 0.2s;
+    }
+    .card:hover { border-color: #3b82f680; }
+    .card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .card-top strong { font-size: 1rem; }
+    .badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      white-space: nowrap;
+      font-weight: 600;
+    }
+    .d1 { background: #14532d; color: #86efac; }
+    .d2 { background: #1e3a5f; color: #93c5fd; }
+    .d3 { background: #713f12; color: #fde68a; }
+    .d4 { background: #7c2d12; color: #fdba74; }
+    .d5 { background: #7f1d1d; color: #fca5a5; }
+    .muscles { display: flex; flex-wrap: wrap; gap: 4px; }
+    .muscles span {
+      font-size: 0.72rem;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }
+    .muscles .p { background: var(--primary); color: #fff; }
+    .muscles .s { background: var(--card2); color: var(--muted); }
+    .desc { font-size: 0.82rem; color: var(--muted); }
+    .meta { font-size: 0.75rem; color: #6b7280; }
+    .btn {
+      border: none;
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 0.88rem;
+      transition: 0.15s;
+    }
+    .btn-green { background: var(--green); color: #052e16; margin-top: auto; }
+    .btn-green:hover { filter: brightness(1.1); }
+    .btn-blue { background: var(--primary); color: #fff; }
+    .btn-red { background: transparent; color: var(--red); border: 1px solid #ef444450; }
+    .btn-ghost { background: var(--card2); color: var(--text); border: 1px solid var(--border); }
+    .empty {
+      text-align: center;
+      color: var(--muted);
+      padding: 50px 20px;
+      font-size: 0.95rem;
+    }
+    .workout-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 10px;
+    }
+    .wi-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .controls label {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+    .controls input {
+      width: 78px;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 0.9rem;
+    }
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 10px;
+      margin: 16px 0;
+    }
+    .stat {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      text-align: center;
+    }
+    .stat .v {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+    .stat .l { font-size: 0.75rem; color: var(--muted); margin-top: 2px; }
+    h3 { margin: 18px 0 10px; font-size: 1.05rem; }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 70px 1fr 36px;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .bar-track {
+      height: 9px;
+      background: var(--card2);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary), var(--green));
+      border-radius: 6px;
+    }
+    .bar-pct { font-size: 0.8rem; color: var(--muted); }
+    .recs li {
+      list-style: none;
+      background: var(--card);
+      border-right: 3px solid var(--orange);
+      padding: 11px 13px;
+      border-radius: 0 10px 10px 0;
+      margin-bottom: 8px;
+      font-size: 0.88rem;
+      color: var(--text);
+    }
+    /* Timer */
+    .timer-box {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      text-align: center;
+      margin-top: 12px;
+    }
+    .timer-display {
+      font-size: 3.2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin: 10px 0;
+      font-variant-numeric: tabular-nums;
+    }
+    .timer-phase {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .timer-phase.work { color: var(--green); }
+    .timer-phase.rest { color: var(--orange); }
+    .timer-actions { display: flex; gap: 10px; justify-content: center; margin-top: 14px; flex-wrap: wrap; }
+    /* Modal */
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: #000000bb;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      padding: 16px;
+    }
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 28px 22px;
+      max-width: 360px;
+      width: 100%;
+      text-align: center;
+    }
+    .modal h2 { font-size: 1.25rem; margin-bottom: 8px; }
+    .modal p { color: var(--muted); font-size: 0.9rem; margin-bottom: 18px; }
+    .modal .btns { display: flex; flex-direction: column; gap: 8px; }
+    .hidden { display: none !important; }
+    .user-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+    .user-bar button { font-size: 0.8rem; padding: 6px 10px; }
+    input.name-input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 1rem;
+      margin-bottom: 10px;
+    }
   </style>
 </head>
 <body>
-  <h1>קליסטניקס – סקיצה מהירה</h1>
-  <div id="list"></div>
-  <div class="workout">
-    <h2>האימון שלי</h2>
-    <div id="workout"></div>
-    <div class="stats" id="stats">עדיין ריק</div>
+  <div class="layout">
+    <!-- Left quotes -->
+    <aside class="side" id="sideL"></aside>
+
+    <div class="main">
+      <header>
+        <h1>קליסטניקס</h1>
+        <p>בנה אימון מותאם • עקוב אחרי התקדמות</p>
+      </header>
+
+      <div class="user-bar">
+        <span id="userLabel">אורח</span>
+        <button class="btn btn-ghost" onclick="showLogin()">התחברות</button>
+      </div>
+
+      <nav class="tabs">
+        <button class="active" data-tab="library" onclick="switchTab('library')">מאגר</button>
+        <button data-tab="builder" onclick="switchTab('builder')">אימון</button>
+        <button data-tab="timer" onclick="switchTab('timer')">טיימר</button>
+        <button data-tab="analysis" onclick="switchTab('analysis')">ניתוח</button>
+        <button data-tab="progress" onclick="switchTab('progress')">התקדמות</button>
+      </nav>
+
+      <!-- LIBRARY -->
+      <section id="tab-library">
+        <div class="filters" id="filters"></div>
+        <div class="grid" id="exerciseGrid"></div>
+      </section>
+
+      <!-- BUILDER -->
+      <section id="tab-builder" class="hidden">
+        <input class="name-input" id="workoutName" value="האימון שלי" placeholder="שם האימון">
+        <div id="workoutList"></div>
+        <div id="builderEmpty" class="empty">עדיין אין תרגילים. עבור למאגר והוסף.</div>
+        <div id="builderStats" class="stats-row hidden"></div>
+        <div style="margin-top:14px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-blue" onclick="saveWorkout()">שמור אימון</button>
+          <button class="btn btn-ghost" onclick="clearWorkout()">נקה הכל</button>
+        </div>
+      </section>
+
+      <!-- TIMER -->
+      <section id="tab-timer" class="hidden">
+        <div class="timer-box">
+          <div class="timer-phase" id="timerPhase">מוכן להתחיל</div>
+          <div class="timer-display" id="timerDisplay">00:00</div>
+          <div id="timerInfo" style="color:var(--muted);font-size:0.85rem"></div>
+          <div class="timer-actions">
+            <button class="btn btn-green" id="timerStartBtn" onclick="startTimer()">התחל אימון</button>
+            <button class="btn btn-ghost hidden" id="timerPauseBtn" onclick="togglePause()">השהה</button>
+            <button class="btn btn-red hidden" id="timerStopBtn" onclick="stopTimer()">עצור</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- ANALYSIS -->
+      <section id="tab-analysis" class="hidden">
+        <div id="analysisEmpty" class="empty">בנה אימון כדי לראות ניתוח.</div>
+        <div id="analysisContent" class="hidden">
+          <div class="stats-row" id="analysisStats"></div>
+          <h3>פירוק לפי שרירים</h3>
+          <div id="muscleBars"></div>
+          <h3>המלצות</h3>
+          <ul class="recs" id="recsList"></ul>
+        </div>
+      </section>
+
+      <!-- PROGRESS -->
+      <section id="tab-progress" class="hidden">
+        <div id="progressContent"></div>
+      </section>
+    </div>
+
+    <!-- Right quotes -->
+    <aside class="side" id="sideR"></aside>
   </div>
+
+  <!-- Download Modal -->
+  <div class="modal-bg" id="downloadModal">
+    <div class="modal">
+      <h2>הורד את האפליקציה</h2>
+      <p>גרסת אנדרואיד בדרך.<br>בינתיים אפשר להוסיף את האתר למסך הבית (PWA).</p>
+      <div class="btns">
+        <button class="btn btn-green" onclick="closeModal()">הבנתי, בואו נתחיל</button>
+        <button class="btn btn-ghost" onclick="closeModal()">סגור</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Login Modal -->
+  <div class="modal-bg hidden" id="loginModal">
+    <div class="modal">
+      <h2>התחברות מקומית</h2>
+      <p>השם נשמר רק במכשיר שלך (אין שרת).</p>
+      <input class="name-input" id="loginName" placeholder="השם שלך">
+      <div class="btns">
+        <button class="btn btn-blue" onclick="doLogin()">שמור והמשך</button>
+        <button class="btn btn-ghost" onclick="closeLogin()">ביטול</button>
+      </div>
+    </div>
+  </div>
+
 <script>
-const exercises = [
-  {id:'pushup', name:'שכיבות סמיכה', muscle:'חזה', diff:2, sets:3, reps:12, rest:60, sec:2.5},
-  {id:'pullup', name:'מתח', muscle:'גב', diff:3, sets:3, reps:6, rest:90, sec:3},
-  {id:'squat', name:'סקוואט', muscle:'רגליים', diff:1, sets:3, reps:15, rest:45, sec:2.5},
-  {id:'plank', name:'פלאנק', muscle:'ליבה', diff:2, sets:3, reps:40, rest:45, sec:1},
-  {id:'dips', name:'מקבילים', muscle:'ידיים', diff:3, sets:3, reps:8, rest:75, sec:2.5},
-  {id:'pike', name:'פיק פוש־אפ', muscle:'כתפיים', diff:3, sets:3, reps:8, rest:75, sec:2.5},
+const EXERCISES = [
+  {id:'pushup', name:'שכיבות סמיכה', muscle:'חזה', secondary:['כתפיים','ידיים'], diff:2, sets:3, reps:12, rest:60, sec:2.5, desc:'תרגיל בסיסי לחזה. שמור על גוף ישר מהראש עד העקבים.'},
+  {id:'diamond', name:'שכיבות יהלום', muscle:'חזה', secondary:['ידיים'], diff:3, sets:3, reps:10, rest:75, sec:2.5, desc:'ידיים קרובות בצורת יהלום – מדגיש טרייספס.'},
+  {id:'decline', name:'שכיבות בירידה', muscle:'חזה', secondary:['כתפיים'], diff:3, sets:3, reps:10, rest:75, sec:2.5, desc:'רגליים מורמות – עובד על החזה העליון.'},
+  {id:'pullup', name:'מתח', muscle:'גב', secondary:['ידיים','כתפיים'], diff:3, sets:3, reps:6, rest:90, sec:3, desc:'תפיסה רחבה, משוך עד שהסנטר מעל המוט.'},
+  {id:'chinup', name:'מתח הפוך', muscle:'גב', secondary:['ידיים'], diff:3, sets:3, reps:6, rest:90, sec:3, desc:'אחיזה תחתונה – יותר דגש על בייספס.'},
+  {id:'aussie', name:'מתח אוסטרלי', muscle:'גב', secondary:['ידיים'], diff:2, sets:3, reps:10, rest:60, sec:2.5, desc:'מתח אופקי – מצוין למתחילים.'},
+  {id:'pike', name:'פיק פוש־אפ', muscle:'כתפיים', secondary:['חזה','ידיים'], diff:3, sets:3, reps:8, rest:75, sec:2.5, desc:'עכוז גבוה – מדגיש את הכתפיים.'},
+  {id:'handstand', name:'עמידת ידיים', muscle:'כתפיים', secondary:['ליבה','ידיים'], diff:4, sets:3, reps:30, rest:90, sec:1, desc:'החזקה מול קיר. התחל מ־20 שניות.'},
+  {id:'dips', name:'מקבילים', muscle:'ידיים', secondary:['חזה','כתפיים'], diff:3, sets:3, reps:8, rest:75, sec:2.5, desc:'ירידה עד 90 מעלות במרפקים.'},
+  {id:'squat', name:'סקוואט', muscle:'רגליים', secondary:['ליבה'], diff:1, sets:3, reps:15, rest:45, sec:2.5, desc:'רגליים ברוחב כתפיים, ירידה עד מקבילים לרצפה.'},
+  {id:'lunge', name:'לאנג׳ים', muscle:'רגליים', secondary:['ליבה'], diff:2, sets:3, reps:10, rest:60, sec:2.5, desc:'צעד קדימה וירידה עד שהברך האחורית כמעט נוגעת.'},
+  {id:'pistol', name:'סקוואט אקדח', muscle:'רגליים', secondary:['ליבה'], diff:5, sets:3, reps:4, rest:120, sec:4, desc:'סקוואט על רגל אחת – תרגיל מתקדם מאוד.'},
+  {id:'plank', name:'פלאנק', muscle:'ליבה', secondary:['כתפיים'], diff:2, sets:3, reps:45, rest:45, sec:1, desc:'החזק גוף ישר על האמות. אל תתן לאגן ליפול.'},
+  {id:'legraise', name:'הרמות רגליים', muscle:'ליבה', secondary:[], diff:2, sets:3, reps:12, rest:45, sec:2, desc:'שכיבה על הגב, הרם רגליים ישרות לאט.'},
+  {id:'burpee', name:'ברפי', muscle:'גוף מלא', secondary:['חזה','רגליים','ליבה'], diff:4, sets:3, reps:8, rest:90, sec:4, desc:'סקוואט → שכיבת סמיכה → קפיצה. תרגיל מלא.'},
+  {id:'mountain', name:'טיפוס הרים', muscle:'גוף מלא', secondary:['ליבה','כתפיים'], diff:2, sets:3, reps:20, rest:45, sec:1, desc:'במצב שכיבת סמיכה – ברכיים לחזה לסירוגין.'},
 ];
-let selected = [];
-function render() {
-  document.getElementById('list').innerHTML = exercises.map(e => `
-    <div class="ex">
-      <div><b>${e.name}</b><br><small>${e.muscle} · קושי ${e.diff}/5</small></div>
-      <button onclick="add('${e.id}')">הוסף</button>
+
+const MUSCLES = ['הכל','חזה','גב','כתפיים','ידיים','רגליים','ליבה','גוף מלא'];
+const QUOTES = [
+  {t:'המשמעת היא הגשר בין מטרות להישגים.', a:'ג׳ים רוהן'},
+  {t:'כואב רק עד שזה מפסיק לכאוב.', a:'לא ידוע'},
+  {t:'אתה לא צריך להיות קיצוני, רק עקבי.', a:'—'},
+  {t:'הגוף משיג את מה שהמוח מאמין.', a:'נפוליאון היל'},
+  {t:'עוד חזרה אחת. תמיד עוד אחת.', a:'—'},
+  {t:'התקדמות, לא שלמות.', a:'—'},
+  {t:'היום אתה בונה את הגרסה החזקה שלך.', a:'—'},
+  {t:'קשה עכשיו = קל יותר מחר.', a:'—'},
+];
+
+let selectedMuscle = 'הכל';
+let workout = [];
+let userName = localStorage.getItem('calis_user') || '';
+let timerState = { running:false, paused:false, phase:'idle', remaining:0, idx:0, set:1, interval:null };
+
+// ---------- Init ----------
+function init() {
+  renderQuotes();
+  renderFilters();
+  renderLibrary();
+  renderBuilder();
+  renderProgress();
+  updateUserLabel();
+  if (!sessionStorage.getItem('modal_shown')) {
+    document.getElementById('downloadModal').classList.remove('hidden');
+    sessionStorage.setItem('modal_shown','1');
+  }
+}
+
+function renderQuotes() {
+  const shuffle = [...QUOTES].sort(() => Math.random()-0.5);
+  document.getElementById('sideL').innerHTML = shuffle.slice(0,3).map(q =>
+    `<div class="quote"><strong>${q.a}</strong>${q.t}</div>`).join('');
+  document.getElementById('sideR').innerHTML = shuffle.slice(3,6).map(q =>
+    `<div class="quote"><strong>${q.a}</strong>${q.t}</div>`).join('');
+}
+
+function switchTab(tab) {
+  document.querySelectorAll('.tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab===tab));
+  ['library','builder','timer','analysis','progress'].forEach(t => {
+    document.getElementById('tab-'+t).classList.toggle('hidden', t!==tab);
+  });
+  if (tab==='analysis') renderAnalysis();
+  if (tab==='progress') renderProgress();
+  if (tab==='timer') updateTimerUI();
+}
+
+function renderFilters() {
+  document.getElementById('filters').innerHTML = MUSCLES.map(m =>
+    `<button class="chip ${m===selectedMuscle?'active':''}" onclick="filterMuscle('${m}')">${m}</button>`
+  ).join('');
+}
+
+function filterMuscle(m) {
+  selectedMuscle = m;
+  renderFilters();
+  renderLibrary();
+}
+
+function renderLibrary() {
+  const list = selectedMuscle==='הכל' ? EXERCISES :
+    EXERCISES.filter(e => e.muscle===selectedMuscle || e.secondary.includes(selectedMuscle));
+  document.getElementById('exerciseGrid').innerHTML = list.map(e => `
+    <div class="card">
+      <div class="card-top">
+        <strong>${e.name}</strong>
+        <span class="badge d${e.diff}">${['','קל מאוד','קל','בינוני','קשה','קשה מאוד'][e.diff]}</span>
+      </div>
+      <div class="muscles">
+        <span class="p">${e.muscle}</span>
+        ${e.secondary.map(s=>`<span class="s">${s}</span>`).join('')}
+      </div>
+      <div class="desc">${e.desc}</div>
+      <div class="meta">${e.sets}×${e.reps} · מנוחה ${e.rest}ש</div>
+      <button class="btn btn-green" onclick="addEx('${e.id}')">+ הוסף לאימון</button>
     </div>
   `).join('');
-  const box = document.getElementById('workout');
-  if (!selected.length) {
-    box.innerHTML = '<p style="color:#888">עדיין אין תרגילים</p>';
-    document.getElementById('stats').textContent = 'עדיין ריק';
+}
+
+function addEx(id) {
+  const e = EXERCISES.find(x=>x.id===id);
+  workout.push({id, sets:e.sets, reps:e.reps, rest:e.rest});
+  renderBuilder();
+  switchTab('builder');
+}
+
+function removeEx(i) {
+  workout.splice(i,1);
+  renderBuilder();
+}
+
+function updateEx(i, field, val) {
+  workout[i][field] = Math.max(0, +val);
+  renderBuilder();
+}
+
+function clearWorkout() {
+  if (workout.length && !confirm('לנקות את כל האימון?')) return;
+  workout = [];
+  renderBuilder();
+}
+
+function renderBuilder() {
+  const list = document.getElementById('workoutList');
+  const empty = document.getElementById('builderEmpty');
+  const stats = document.getElementById('builderStats');
+  if (!workout.length) {
+    list.innerHTML = '';
+    empty.classList.remove('hidden');
+    stats.classList.add('hidden');
     return;
   }
-  box.innerHTML = selected.map((s,i) => {
-    const e = exercises.find(x => x.id === s.id);
-    return `<div class="item">
-      <b>${e.name}</b> — ${s.sets}×${s.reps} (מנוחה ${s.rest}ש)
-      <button style="background:#ef4444;margin-right:8px" onclick="remove(${i})">הסר</button>
+  empty.classList.add('hidden');
+  stats.classList.remove('hidden');
+  list.innerHTML = workout.map((w,i) => {
+    const e = EXERCISES.find(x=>x.id===w.id);
+    return `<div class="workout-item">
+      <div class="wi-head">
+        <strong>${e.name}</strong>
+        <button class="btn btn-red" onclick="removeEx(${i})">הסר</button>
+      </div>
+      <div class="controls">
+        <label>סטים<input type="number" min="1" max="10" value="${w.sets}" onchange="updateEx(${i},'sets',this.value)"></label>
+        <label>חזרות<input type="number" min="1" max="50" value="${w.reps}" onchange="updateEx(${i},'reps',this.value)"></label>
+        <label>מנוחה (שנ׳)<input type="number" min="0" max="300" step="15" value="${w.rest}" onchange="updateEx(${i},'rest',this.value)"></label>
+      </div>
     </div>`;
   }).join('');
-  let work=0, rest=0, diffSum=0, count=0;
-  const muscles = {};
-  selected.forEach(s => {
-    const e = exercises.find(x => x.id === s.id);
-    work += s.sets * s.reps * e.sec;
-    rest += s.sets * s.rest;
-    diffSum += e.diff * s.sets * s.reps;
-    count += s.sets * s.reps;
-    muscles[e.muscle] = (muscles[e.muscle]||0) + s.sets*s.reps;
-  });
-  const total = Math.round(work+rest);
-  const avg = count ? (diffSum/count).toFixed(1) : 0;
-  const mus = Object.entries(muscles).map(([k,v]) => k+': '+v).join(' | ');
-  document.getElementById('stats').innerHTML = `
-    <b>זמן כולל:</b> ${Math.floor(total/60)}:${(total%60).toString().padStart(2,'0')}<br>
-    <b>קושי ממוצע:</b> ${avg}/5<br>
-    <b>שרירים:</b> ${mus}
+  const a = analyze();
+  stats.innerHTML = `
+    <div class="stat"><div class="v">${fmt(a.total)}</div><div class="l">זמן כולל</div></div>
+    <div class="stat"><div class="v">${a.avgDiff}/5</div><div class="l">קושי ממוצע</div></div>
+    <div class="stat"><div class="v">${workout.length}</div><div class="l">תרגילים</div></div>
   `;
 }
-function add(id) {
-  const e = exercises.find(x => x.id === id);
-  selected.push({id, sets:e.sets, reps:e.reps, rest:e.rest});
-  render();
+
+function analyze() {
+  let work=0, rest=0, dSum=0, dCnt=0;
+  const load = {};
+  workout.forEach(w => {
+    const e = EXERCISES.find(x=>x.id===w.id);
+    work += w.sets * w.reps * e.sec;
+    rest += w.sets * w.rest;
+    dSum += e.diff * w.sets * w.reps;
+    dCnt += w.sets * w.reps;
+    load[e.muscle] = (load[e.muscle]||0) + w.sets*w.reps*e.diff;
+    e.secondary.forEach(s => load[s] = (load[s]||0) + w.sets*w.reps*e.diff*0.5);
+  });
+  const totalLoad = Object.values(load).reduce((a,b)=>a+b,0) || 1;
+  const breakdown = {};
+  Object.keys(load).forEach(k => breakdown[k] = Math.round(load[k]/totalLoad*100));
+  const under = ['חזה','גב','כתפיים','ידיים','רגליים','ליבה'].filter(m => (breakdown[m]||0) < 10);
+  const avgDiff = dCnt ? (dSum/dCnt).toFixed(1) : 0;
+  const recs = [];
+  if (under.length) recs.push(`שרירים שעובדים מעט: ${under.join(', ')}. שקול להוסיף תרגילים עבורם.`);
+  if (avgDiff < 2) recs.push('האימון קל יחסית – אפשר להעלות קושי או חזרות.');
+  if (avgDiff >= 4) recs.push('אימון קשה מאוד. דאג להתאוששות טובה.');
+  if (rest < work*0.4) recs.push('זמן המנוחה נמוך יחסית. שקול להאריך מנוחות.');
+  if (workout.length < 3) recs.push('מומלץ להוסיף עוד 2–3 תרגילים לגיוון.');
+  return { work:Math.round(work), rest:Math.round(rest), total:Math.round(work+rest), avgDiff, breakdown, under, recs };
 }
-function remove(i) {
-  selected.splice(i,1);
-  render();
+
+function fmt(s) {
+  return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');
 }
-render();
+
+function renderAnalysis() {
+  const empty = document.getElementById('analysisEmpty');
+  const content = document.getElementById('analysisContent');
+  if (!workout.length) {
+    empty.classList.remove('hidden');
+    content.classList.add('hidden');
+    return;
+  }
+  empty.classList.add('hidden');
+  content.classList.remove('hidden');
+  const a = analyze();
+  document.getElementById('analysisStats').innerHTML = `
+    <div class="stat"><div class="v">${fmt(a.total)}</div><div class="l">זמן כולל</div></div>
+    <div class="stat"><div class="v">${fmt(a.work)}</div><div class="l">עבודה</div></div>
+    <div class="stat"><div class="v">${fmt(a.rest)}</div><div class="l">מנוחה</div></div>
+    <div class="stat"><div class="v">${a.avgDiff}/5</div><div class="l">קושי</div></div>
+  `;
+  document.getElementById('muscleBars').innerHTML = Object.entries(a.breakdown)
+    .filter(([,p])=>p>0).sort((a,b)=>b[1]-a[1])
+    .map(([m,p]) => `
+      <div class="bar-row">
+        <span>${m}</span>
+        <div class="bar-track"><div class="bar-fill" style="width:${p}%"></div></div>
+        <span class="bar-pct">${p}%</span>
+      </div>`).join('');
+  document.getElementById('recsList').innerHTML = a.recs.map(r=>`<li>${r}</li>`).join('') || '<li>האימון מאוזן יחסית. כל הכבוד!</li>';
+}
+
+// ---------- Timer ----------
+function startTimer() {
+  if (!workout.length) { alert('בנה אימון קודם'); return; }
+  timerState = { running:true, paused:false, phase:'work', remaining:0, idx:0, set:1, interval:null };
+  const e = EXERCISES.find(x=>x.id===workout[0].id);
+  timerState.remaining = Math.round(workout[0].reps * e.sec);
+  document.getElementById('timerStartBtn').classList.add('hidden');
+  document.getElementById('timerPauseBtn').classList.remove('hidden');
+  document.getElementById('timerStopBtn').classList.remove('hidden');
+  tick();
+  timerState.interval = setInterval(tick, 1000);
+}
+
+function tick() {
+  if (timerState.paused) return;
+  updateTimerUI();
+  if (timerState.remaining > 0) {
+    timerState.remaining--;
+    return;
+  }
+  // phase change
+  const w = workout[timerState.idx];
+  const e = EXERCISES.find(x=>x.id===w.id);
+  if (timerState.phase === 'work') {
+    if (timerState.set < w.sets) {
+      timerState.phase = 'rest';
+      timerState.remaining = w.rest;
+    } else {
+      // next exercise
+      timerState.idx++;
+      timerState.set = 1;
+      if (timerState.idx >= workout.length) {
+        stopTimer();
+        alert('כל הכבוד! סיימת את האימון 💪');
+        saveProgress();
+        return;
+      }
+      const next = workout[timerState.idx];
+      const ne = EXERCISES.find(x=>x.id===next.id);
+      timerState.phase = 'work';
+      timerState.remaining = Math.round(next.reps * ne.sec);
+    }
+  } else {
+    timerState.phase = 'work';
+    timerState.set++;
+    timerState.remaining = Math.round(w.reps * e.sec);
+  }
+  updateTimerUI();
+}
+
+function updateTimerUI() {
+  const display = document.getElementById('timerDisplay');
+  const phase = document.getElementById('timerPhase');
+  const info = document.getElementById('timerInfo');
+  if (!timerState.running) {
+    display.textContent = '00:00';
+    phase.textContent = 'מוכן להתחיל';
+    phase.className = 'timer-phase';
+    info.textContent = workout.length ? `${workout.length} תרגילים באימון` : 'אין אימון';
+    return;
+  }
+  display.textContent = fmt(timerState.remaining);
+  const w = workout[timerState.idx];
+  const e = EXERCISES.find(x=>x.id===w.id);
+  if (timerState.phase === 'work') {
+    phase.textContent = 'עבודה';
+    phase.className = 'timer-phase work';
+    info.textContent = `${e.name} · סט ${timerState.set}/${w.sets}`;
+  } else {
+    phase.textContent = 'מנוחה';
+    phase.className = 'timer-phase rest';
+    info.textContent = `הבא: ${e.name} · סט ${timerState.set+1}/${w.sets}`;
+  }
+}
+
+function togglePause() {
+  timerState.paused = !timerState.paused;
+  document.getElementById('timerPauseBtn').textContent = timerState.paused ? 'המשך' : 'השהה';
+}
+
+function stopTimer() {
+  clearInterval(timerState.interval);
+  timerState.running = false;
+  timerState.paused = false;
+  document.getElementById('timerStartBtn').classList.remove('hidden');
+  document.getElementById('timerPauseBtn').classList.add('hidden');
+  document.getElementById('timerStopBtn').classList.add('hidden');
+  updateTimerUI();
+}
+
+// ---------- Progress & User ----------
+function saveWorkout() {
+  if (!workout.length) return;
+  const history = JSON.parse(localStorage.getItem('calis_history')||'[]');
+  history.unshift({
+    name: document.getElementById('workoutName').value || 'אימון',
+    date: new Date().toISOString(),
+    exercises: workout.length,
+    total: analyze().total,
+    avgDiff: analyze().avgDiff
+  });
+  localStorage.setItem('calis_history', JSON.stringify(history.slice(0,30)));
+  alert('האימון נשמר!');
+  renderProgress();
+}
+
+function saveProgress() {
+  const history = JSON.parse(localStorage.getItem('calis_history')||'[]');
+  history.unshift({
+    name: document.getElementById('workoutName').value || 'אימון',
+    date: new Date().toISOString(),
+    exercises: workout.length,
+    total: analyze().total,
+    avgDiff: analyze().avgDiff,
+    completed: true
+  });
+  localStorage.setItem('calis_history', JSON.stringify(history.slice(0,30)));
+}
+
+function renderProgress() {
+  const history = JSON.parse(localStorage.getItem('calis_history')||'[]');
+  const el = document.getElementById('progressContent');
+  if (!history.length) {
+    el.innerHTML = '<div class="empty">עדיין אין היסטוריית אימונים.</div>';
+    return;
+  }
+  el.innerHTML = `<h3>היסטוריה (${history.length})</h3>` + history.map(h => `
+    <div class="workout-item">
+      <div class="wi-head">
+        <strong>${h.name}</strong>
+        <span class="meta">${new Date(h.date).toLocaleDateString('he-IL')}</span>
+      </div>
+      <div class="meta">${h.exercises} תרגילים · ${fmt(h.total)} · קושי ${h.avgDiff}/5 ${h.completed?'· הושלם':''}</div>
+    </div>
+  `).join('');
+}
+
+function updateUserLabel() {
+  document.getElementById('userLabel').textContent = userName ? `שלום, ${userName}` : 'אורח';
+}
+
+function showLogin() { document.getElementById('loginModal').classList.remove('hidden'); }
+function closeLogin() { document.getElementById('loginModal').classList.add('hidden'); }
+function doLogin() {
+  const n = document.getElementById('loginName').value.trim();
+  if (!n) return;
+  userName = n;
+  localStorage.setItem('calis_user', n);
+  updateUserLabel();
+  closeLogin();
+}
+
+function closeModal() {
+  document.getElementById('downloadModal').classList.add('hidden');
+}
+
+init();
 </script>
 </body>
 </html>
