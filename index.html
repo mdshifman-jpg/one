@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>קליסטניקס – בונה אימון</title>
+  <style>
+    body{font-family:system-ui;background:#111;color:#eee;margin:0;padding:16px;max-width:700px;margin-inline:auto}
+    h1{font-size:1.4rem;margin:0 0 12px}
+    .ex{background:#1e1e1e;border-radius:10px;padding:12px;margin:8px 0;display:flex;justify-content:space-between;align-items:center;gap:8px}
+    button{background:#3b82f6;color:#fff;border:none;padding:8px 12px;border-radius:8px;cursor:pointer}
+    .workout{margin-top:20px;border-top:1px solid #333;padding-top:16px}
+    .item{background:#1e1e1e;padding:10px;border-radius:8px;margin:6px 0}
+    .stats{background:#222;padding:12px;border-radius:10px;margin-top:12px}
+  </style>
+</head>
+<body>
+  <h1>קליסטניקס – סקיצה מהירה</h1>
+  <div id="list"></div>
+  <div class="workout">
+    <h2>האימון שלי</h2>
+    <div id="workout"></div>
+    <div class="stats" id="stats">עדיין ריק</div>
+  </div>
+<script>
+const exercises = [
+  {id:'pushup', name:'שכיבות סמיכה', muscle:'חזה', diff:2, sets:3, reps:12, rest:60, sec:2.5},
+  {id:'pullup', name:'מתח', muscle:'גב', diff:3, sets:3, reps:6, rest:90, sec:3},
+  {id:'squat', name:'סקוואט', muscle:'רגליים', diff:1, sets:3, reps:15, rest:45, sec:2.5},
+  {id:'plank', name:'פלאנק', muscle:'ליבה', diff:2, sets:3, reps:40, rest:45, sec:1},
+  {id:'dips', name:'מקבילים', muscle:'ידיים', diff:3, sets:3, reps:8, rest:75, sec:2.5},
+  {id:'pike', name:'פיק פוש־אפ', muscle:'כתפיים', diff:3, sets:3, reps:8, rest:75, sec:2.5},
+];
+let selected = [];
+function render() {
+  document.getElementById('list').innerHTML = exercises.map(e => `
+    <div class="ex">
+      <div><b>${e.name}</b><br><small>${e.muscle} · קושי ${e.diff}/5</small></div>
+      <button onclick="add('${e.id}')">הוסף</button>
+    </div>
+  `).join('');
+  const box = document.getElementById('workout');
+  if (!selected.length) {
+    box.innerHTML = '<p style="color:#888">עדיין אין תרגילים</p>';
+    document.getElementById('stats').textContent = 'עדיין ריק';
+    return;
+  }
+  box.innerHTML = selected.map((s,i) => {
+    const e = exercises.find(x => x.id === s.id);
+    return `<div class="item">
+      <b>${e.name}</b> — ${s.sets}×${s.reps} (מנוחה ${s.rest}ש)
+      <button style="background:#ef4444;margin-right:8px" onclick="remove(${i})">הסר</button>
+    </div>`;
+  }).join('');
+  let work=0, rest=0, diffSum=0, count=0;
+  const muscles = {};
+  selected.forEach(s => {
+    const e = exercises.find(x => x.id === s.id);
+    work += s.sets * s.reps * e.sec;
+    rest += s.sets * s.rest;
+    diffSum += e.diff * s.sets * s.reps;
+    count += s.sets * s.reps;
+    muscles[e.muscle] = (muscles[e.muscle]||0) + s.sets*s.reps;
+  });
+  const total = Math.round(work+rest);
+  const avg = count ? (diffSum/count).toFixed(1) : 0;
+  const mus = Object.entries(muscles).map(([k,v]) => k+': '+v).join(' | ');
+  document.getElementById('stats').innerHTML = `
+    <b>זמן כולל:</b> ${Math.floor(total/60)}:${(total%60).toString().padStart(2,'0')}<br>
+    <b>קושי ממוצע:</b> ${avg}/5<br>
+    <b>שרירים:</b> ${mus}
+  `;
+}
+function add(id) {
+  const e = exercises.find(x => x.id === id);
+  selected.push({id, sets:e.sets, reps:e.reps, rest:e.rest});
+  render();
+}
+function remove(i) {
+  selected.splice(i,1);
+  render();
+}
+render();
+</script>
+</body>
+</html>
